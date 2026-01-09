@@ -1,0 +1,9 @@
+Multi-Cloud Storage "Arbitrage" Bot
+Cloud storage costs fluctuate, but data stays on the same expensive provider forever.
+Tech Challenges: Dynamically moving data between AWS, GCP, and Azure based on real-time spot pricing without downtime.
+
+Anti-Scalping "Bot Protection" Service
+During high-demand sneaker or tech drops, bots buy all stock in seconds.
+Tech Challenges: Distinguishing between sophisticated "headless" browser bots and high-speed human users.
+
+
