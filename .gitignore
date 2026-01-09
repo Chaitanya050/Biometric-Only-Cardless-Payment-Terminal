@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment variables
+.env
+.env.local
+
+# Database
+*.db
+*.sqlite
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Flutter
+wallet-app/.dart_tool/
+wallet-app/.flutter-plugins
+wallet-app/.flutter-plugins-dependencies
+wallet-app/.packages
+wallet-app/.pub-cache/
+wallet-app/.pub/
+wallet-app/build/
+wallet-app/.flutter-plugins-dependencies
+
+# Android
+pos-app/.gradle/
+pos-app/app/build/
+pos-app/.idea/
+pos-app/local.properties
+pos-app/*.iml
+
+# Models
+models/*.onnx
+models/*.pth
+models/*.pt
+
+# Uploads
+wallet-backend/uploads/
+bank-backend/uploads/
+
+# Encryption keys
+*.key
+
+# Docker
+docker-compose.override.yml
+

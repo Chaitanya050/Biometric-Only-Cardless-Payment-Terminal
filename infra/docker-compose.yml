@@ -1,0 +1,119 @@
+version: '3.8'
+
+services:
+  # PostgreSQL for Bank DB
+  bank-db:
+    image: postgres:14
+    container_name: bank-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: bank_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - bank_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL for Wallet DB
+  wallet-db:
+    image: postgres:14
+    container_name: wallet-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: wallet_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - wallet_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL for POS DB
+  pos-db:
+    image: postgres:14
+    container_name: pos-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pos_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - pos_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Bank Backend
+  bank-backend:
+    build:
+      context: ../bank-backend
+      dockerfile: Dockerfile
+    container_name: bank-backend
+    environment:
+      BANK_DB_URL: postgresql://postgres:postgres@bank-db:5432/bank_db
+    ports:
+      - "8000:8000"
+    depends_on:
+      bank-db:
+        condition: service_healthy
+    volumes:
+      - ../bank-backend:/app
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  # Wallet Backend
+  wallet-backend:
+    build:
+      context: ../wallet-backend
+      dockerfile: Dockerfile
+    container_name: wallet-backend
+    environment:
+      WALLET_DB_URL: postgresql://postgres:postgres@wallet-db:5432/wallet_db
+      BANK_BACKEND_URL: http://bank-backend:8000
+    ports:
+      - "8001:8001"
+    depends_on:
+      wallet-db:
+        condition: service_healthy
+      bank-backend:
+        condition: service_started
+    volumes:
+      - ../wallet-backend:/app
+    command: uvicorn main:app --host 0.0.0.0 --port 8001 --reload
+
+  # POS Backend
+  pos-backend:
+    build:
+      context: ../pos-backend
+      dockerfile: Dockerfile
+    container_name: pos-backend
+    environment:
+      POS_DB_URL: postgresql://postgres:postgres@pos-db:5432/pos_db
+      BANK_BACKEND_URL: http://bank-backend:8000
+    ports:
+      - "8002:8002"
+    depends_on:
+      pos-db:
+        condition: service_healthy
+      bank-backend:
+        condition: service_started
+    volumes:
+      - ../pos-backend:/app
+    command: uvicorn main:app --host 0.0.0.0 --port 8002 --reload
+
+volumes:
+  bank_db_data:
+  wallet_db_data:
+  pos_db_data:
+
